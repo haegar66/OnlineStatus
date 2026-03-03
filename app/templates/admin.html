@@ -1,0 +1,214 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OnlineStatus Admin</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>Adminbereich</h1>
+      <p>Eingeloggt als {{ actor.username }} ({{ actor.role }})</p>
+      <a href="/">Zur Übersicht</a>
+    </header>
+
+    <section class="two-col">
+      <form method="post" action="/admin/groups" class="card">
+        <h3>Gruppe anlegen</h3>
+        <input name="name" placeholder="z. B. ERP" required />
+        <button type="submit">Speichern</button>
+      </form>
+
+      <form method="post" action="/admin/statuses" class="card">
+        <h3>Status anlegen</h3>
+        <input name="key" placeholder="key" required />
+        <input name="label" placeholder="Label" required />
+        <input type="color" name="color_hex" value="#2E7D32" required />
+        <input type="number" name="priority" value="0" required />
+        <button type="submit">Speichern</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h3>System anlegen</h3>
+      <form method="post" action="/admin/systems" class="two-col compact-grid-form">
+        <input name="name" placeholder="Systemname" required />
+        <textarea name="description" placeholder="Beschreibung"></textarea>
+        <div>
+          <label>Gruppe</label>
+          <select name="group_id">
+            <option value="">Keine</option>
+            {% for g in groups %}
+            <option value="{{ g.id }}">{{ g.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <div>
+          <label>Status</label>
+          <select name="status_id" required>
+            {% for s in statuses %}
+            <option value="{{ s.id }}">{{ s.label }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit">Speichern</button>
+      </form>
+    </section>
+
+    <section class="card">
+      <h3>Störung erfassen</h3>
+      <form method="post" action="/admin/incidents" class="two-col compact-grid-form">
+        <input name="title" placeholder="Titel" required />
+        <textarea name="description" placeholder="Beschreibung" required></textarea>
+        <div>
+          <label>Startzeit</label>
+          <input type="datetime-local" name="started_at" required />
+        </div>
+        <div>
+          <label>Voraussichtliches Ende</label>
+          <input type="datetime-local" name="expected_end" />
+          <label><input type="checkbox" name="expected_end_unknown" value="true" /> Ende unbekannt</label>
+        </div>
+        <div class="span-all">
+          <label>Betroffene Systeme (Mehrfachauswahl)</label>
+          <select name="systems" multiple>
+            {% for system in systems %}
+            <option value="{{ system.id }}">{{ system.name }}</option>
+            {% endfor %}
+          </select>
+        </div>
+        <button type="submit">Störung speichern</button>
+      </form>
+    </section>
+
+    <section class="two-col">
+      <div class="card">
+        <h3>Gruppen verwalten</h3>
+        {% for g in groups %}
+        <div class="list-item">
+          <form method="post" action="/admin/groups/{{ g.id }}/edit" class="inline-edit-form">
+            <input name="name" value="{{ g.name }}" required />
+            <button type="submit">Ändern</button>
+          </form>
+          <form method="post" action="/admin/groups/{{ g.id }}/delete" onsubmit="return confirm('Gruppe wirklich löschen?')">
+            <button type="submit" class="danger">Löschen</button>
+          </form>
+        </div>
+        {% else %}
+        <p>Keine Gruppen vorhanden.</p>
+        {% endfor %}
+      </div>
+
+      <div class="card">
+        <h3>Status verwalten</h3>
+        {% for s in statuses %}
+        <div class="list-item status-row">
+          <form method="post" action="/admin/statuses/{{ s.id }}/edit" class="inline-edit-form">
+            <input name="key" value="{{ s.key }}" required />
+            <input name="label" value="{{ s.label }}" required />
+            <input type="color" name="color_hex" value="{{ s.color_hex }}" required />
+            <input type="number" name="priority" value="{{ s.priority }}" required />
+            <button type="submit">Ändern</button>
+          </form>
+          <form method="post" action="/admin/statuses/{{ s.id }}/delete" onsubmit="return confirm('Status wirklich löschen?')">
+            <button type="submit" class="danger">Löschen</button>
+          </form>
+        </div>
+        {% else %}
+        <p>Keine Status vorhanden.</p>
+        {% endfor %}
+      </div>
+    </section>
+
+    <section class="card">
+      <h3>Systeme verwalten</h3>
+      {% for system in systems %}
+      <details class="card nested-card">
+        <summary>#{{ system.id }} {{ system.name }}</summary>
+        <div class="action-row">
+          <form method="post" action="/admin/systems/{{ system.id }}/edit" class="two-col compact-grid-form">
+            <input name="name" value="{{ system.name }}" required />
+            <textarea name="description">{{ system.description }}</textarea>
+            <div>
+              <label>Gruppe</label>
+              <select name="group_id">
+                <option value="">Keine</option>
+                {% for g in groups %}
+                <option value="{{ g.id }}" {% if system.group_id == g.id %}selected{% endif %}>{{ g.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div>
+              <label>Status</label>
+              <select name="status_id" required>
+                {% for s in statuses %}
+                <option value="{{ s.id }}" {% if system.status_id == s.id %}selected{% endif %}>{{ s.label }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <button type="submit">System ändern</button>
+          </form>
+          <form method="post" action="/admin/systems/{{ system.id }}/delete" onsubmit="return confirm('System wirklich löschen?')">
+            <button type="submit" class="danger">System löschen</button>
+          </form>
+        </div>
+      </details>
+      {% else %}
+      <p>Keine Systeme vorhanden.</p>
+      {% endfor %}
+    </section>
+
+    <section class="card">
+      <h3>Störungen verwalten</h3>
+      {% for i in incidents %}
+      <details class="card nested-card">
+        <summary>#{{ i.id }} {{ i.title }} {% if i.closed_at %}(geschlossen){% else %}(offen){% endif %}</summary>
+
+        <div class="action-row">
+          <form method="post" action="/admin/incidents/{{ i.id }}/edit" class="two-col compact-grid-form">
+            <input name="title" value="{{ i.title }}" required />
+            <textarea name="description" required>{{ i.description }}</textarea>
+
+            <div>
+              <label>Startzeit</label>
+              <input type="datetime-local" name="started_at" value="{{ i.started_at.strftime('%Y-%m-%dT%H:%M') }}" required />
+            </div>
+
+            <div>
+              <label>Voraussichtliches Ende</label>
+              <input type="datetime-local" name="expected_end" value="{{ i.expected_end.strftime('%Y-%m-%dT%H:%M') if i.expected_end else '' }}" />
+              <label><input type="checkbox" name="expected_end_unknown" value="true" {% if i.expected_end_unknown %}checked{% endif %}/> Ende unbekannt</label>
+            </div>
+
+            <div class="span-all">
+              <label>Betroffene Systeme (Mehrfachauswahl)</label>
+              {% set selected_system_ids = incident_system_ids_map.get(i.id, set()) %}
+              <select name="systems" multiple>
+                {% for system in systems %}
+                <option value="{{ system.id }}" {% if system.id in selected_system_ids %}selected{% endif %}>{{ system.name }}</option>
+                {% endfor %}
+              </select>
+            </div>
+
+            <label><input type="checkbox" name="close_incident" value="true" {% if i.closed_at %}checked{% endif %}/> Störung geschlossen</label>
+            <button type="submit">Störung ändern</button>
+          </form>
+
+          <form method="post" action="/admin/incidents/{{ i.id }}/delete" onsubmit="return confirm('Störung wirklich löschen?')">
+            <button type="submit" class="danger">Störung löschen</button>
+          </form>
+        </div>
+
+        <form method="post" action="/admin/incidents/{{ i.id }}/updates">
+          <textarea name="message" placeholder="Update für Timeline" required></textarea>
+          <label><input type="checkbox" name="close_incident" value="true" /> Störung schließen</label>
+          <button type="submit">Update speichern</button>
+        </form>
+      </details>
+      {% else %}
+      <p>Noch keine Störungen erfasst.</p>
+      {% endfor %}
+    </section>
+  </body>
+</html>

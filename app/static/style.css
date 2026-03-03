@@ -1,0 +1,119 @@
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 1rem;
+  background: #f5f7fa;
+}
+
+header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 1rem;
+}
+
+.card {
+  background: white;
+  border-radius: 12px;
+  padding: 1rem;
+  border: 1px solid #d7dee6;
+  margin-bottom: 1rem;
+}
+
+.dot {
+  display: inline-block;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 1rem;
+}
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+input,
+textarea,
+select,
+button {
+  padding: 0.6rem;
+}
+
+
+.group-title {
+  margin: 1rem 0 0.6rem;
+  color: #263238;
+}
+
+.timeline {
+  margin-top: 0.6rem;
+  padding: 0.5rem 0.75rem;
+  border-left: 3px solid #d7dee6;
+  background: #fafbfd;
+}
+
+.timeline ul {
+  margin: 0.4rem 0 0;
+  padding-left: 1.1rem;
+}
+
+.list-item {
+  display: flex;
+  justify-content: space-between;
+  gap: 0.75rem;
+  align-items: center;
+  border-top: 1px solid #e5ebf1;
+  padding-top: 0.6rem;
+  margin-top: 0.6rem;
+}
+
+.inline-edit-form {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  align-items: center;
+}
+
+.status-row .inline-edit-form input[type="color"] {
+  padding: 0.2rem;
+  width: 48px;
+}
+
+.action-row {
+  display: flex;
+  gap: 1rem;
+  align-items: flex-start;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.nested-card {
+  margin-top: 0.7rem;
+}
+
+.compact-grid-form {
+  gap: 0.75rem;
+}
+
+.span-all {
+  grid-column: 1 / -1;
+}
+
+.danger {
+  background: #b71c1c;
+  color: #fff;
+  border: none;
+}

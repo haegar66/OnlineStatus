@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>OnlineStatus</title>
+    <link rel="stylesheet" href="/static/style.css" />
+  </head>
+  <body>
+    <header>
+      <h1>OnlineStatus Übersicht</h1>
+      <a href="/admin">Admin</a>
+    </header>
+
+    <section>
+      <h2>Systeme</h2>
+      {% for group in grouped_systems %}
+      <h3 class="group-title">{{ group.group_name }}</h3>
+      <div class="grid">
+        {% for system in group.systems %}
+        {% set status = statuses.get(system.status_id) %}
+        <details class="card">
+          <summary>
+            <span class="dot" style="background: {{ status.color_hex }}"></span>
+            {{ system.name }} – {{ status.label }}
+          </summary>
+          <p>{{ system.description or "Keine Detailbeschreibung" }}</p>
+        </details>
+        {% endfor %}
+      </div>
+      {% else %}
+      <p>Keine Systeme vorhanden.</p>
+      {% endfor %}
+    </section>
+
+    <section>
+      <h2>Störungen (letzte 365 Tage)</h2>
+      {% for i in incidents %}
+      <details class="card">
+        <summary>
+          {{ i.title }} (seit {{ i.started_at.strftime('%d.%m.%Y %H:%M') }})
+          {% if i.closed_at %} - geschlossen{% else %} - offen{% endif %}
+        </summary>
+        <p>{{ i.description }}</p>
+        <p>
+          Betroffene Systeme:
+          {% set affected_systems = incident_systems_map.get(i.id, []) %}
+          {% if affected_systems %}
+            {{ affected_systems | join(', ') }}
+          {% else %}
+            keine Zuordnung
+          {% endif %}
+        </p>
+        <p>
+          Voraussichtliches Ende:
+          {% if i.expected_end_unknown %}
+            unbekannt
+          {% elif i.expected_end %}
+            {{ i.expected_end.strftime('%d.%m.%Y %H:%M') }}
+          {% else %}
+            nicht gesetzt
+          {% endif %}
+        </p>
+        <div class="timeline">
+          <strong>Verlauf</strong>
+          {% set updates = incident_updates_map.get(i.id, []) %}
+          {% if updates %}
+          <ul>
+            {% for update in updates %}
+            <li>{{ update.created_at.strftime('%d.%m.%Y %H:%M') }} – {{ update.message }}</li>
+            {% endfor %}
+          </ul>
+          {% else %}
+          <p>Keine Updates vorhanden.</p>
+          {% endif %}
+        </div>
+      </details>
+      {% else %}
+      <p>Keine Störungen im Zeitraum.</p>
+      {% endfor %}
+    </section>
+  </body>
+</html>

@@ -1,0 +1,35 @@
+services:
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_ROOT_PASSWORD: rootpw
+      MARIADB_DATABASE: onlinestatus
+      MARIADB_USER: statusapp
+      MARIADB_PASSWORD: statuspw
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "mariadb-admin", "ping", "-h", "localhost", "-uroot", "-prootpw"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  web:
+    build: .
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_USER: statusapp
+      DB_PASSWORD: statuspw
+      DB_NAME: onlinestatus
+      APP_BASE_URL: http://localhost:8080
+    ports:
+      - "8080:8080"
+
+volumes:
+  mariadb_data:
